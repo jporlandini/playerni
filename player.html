@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radio Nación Independiente</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      flex-direction: column;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+      font-size: 2rem;
+    }
+    #song {
+      margin-top: 20px;
+      font-size: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔊 Radio Nación Independiente</h1>
+  <audio id="player" controls autoplay>
+    <source src="https://a5.asurahosting.com:7730/radio.mp3" type="audio/mpeg">
+    Tu navegador no soporta el audio HTML5.
+  </audio>
+  <div id="song">Cargando información de la canción...</div>
+
+  <script>
+    const songDiv = document.getElementById('song');
+
+    async function fetchMetadata() {
+      try {
+        const response = await fetch("https://a5.asurahosting.com/api/nowplaying/1", {
+          headers: {
+            "Authorization": "Basic " + btoa("e0a92312909bc3f0:e0f3b4406f43bcc413bd6607c499f946")
+          }
+        });
+
+        if (!response.ok) throw new Error("Error al obtener metadata");
+
+        const data = await response.json();
+        const song = data.now_playing?.song;
+
+        if (song && song.title && song.artist) {
+          songDiv.textContent = `🎵 ${song.title} — ${song.artist}`;
+        } else {
+          songDiv.textContent = "🔊 Transmitiendo en vivo";
+        }
+      } catch (err) {
+        console.error(err);
+        songDiv.textContent = "No se pudo cargar la información en este momento.";
+      }
+    }
+
+    fetchMetadata();
+    setInterval(fetchMetadata, 15000);
+  </script>
+</body>
+</html>
